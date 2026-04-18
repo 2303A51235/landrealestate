@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | Land Estate{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+            <div>
+                <h1 class="h2 fw-bold mb-1">Your Dashboard</h1>
+                <p class="text-muted mb-0">Manage your property listings, update information, or remove old posts.</p>
+            </div>
+            <a href="{{ url_for('add_property') }}" class="btn btn-warning">Add New Listing</a>
+        </div>
+
+        <div class="row g-4">
+            {% for property_item in properties %}
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="row g-0 h-100">
+                        <div class="col-md-4">
+                            {% if property_item.image_filename %}
+                            <img src="{{ url_for('static', filename='images/' ~ property_item.image_filename) }}" class="img-fluid dashboard-image rounded-start h-100 w-100" alt="{{ property_item.title }}">
+                            {% else %}
+                            <div class="placeholder-image dashboard d-flex align-items-center justify-content-center rounded-start h-100">No Image</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-8">
+                            <div class="card-body d-flex flex-column h-100">
+                                <div class="d-flex justify-content-between align-items-start gap-2">
+                                    <h2 class="h5">{{ property_item.title }}</h2>
+                                    <span class="badge text-bg-dark">${{ "{:,.0f}".format(property_item.price) }}</span>
+                                </div>
+                                <p class="text-muted mb-2">{{ property_item.location }} | {{ property_item.area }}</p>
+                                <p class="text-muted">{{ property_item.description[:90] }}{% if property_item.description|length > 90 %}...{% endif %}</p>
+                                <div class="mt-auto d-flex flex-wrap gap-2">
+                                    <a href="{{ url_for('property_detail', property_id=property_item.id) }}" class="btn btn-outline-dark btn-sm">View</a>
+                                    <a href="{{ url_for('edit_property', property_id=property_item.id) }}" class="btn btn-warning btn-sm">Edit</a>
+                                    <form method="post" action="{{ url_for('delete_property', property_id=property_item.id) }}" onsubmit="return confirm('Delete this listing?');">
+                                        <button class="btn btn-outline-danger btn-sm">Delete</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="col-12">
+                <div class="empty-state text-center p-5 rounded-4">
+                    <h3 class="h4">No listings yet</h3>
+                    <p class="text-muted mb-3">Start by adding your first property listing.</p>
+                    <a href="{{ url_for('add_property') }}" class="btn btn-dark">Create Listing</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

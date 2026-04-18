@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}{% if form_mode == "edit" %}Edit Property{% else %}Add Property{% endif %} | Land Estate{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-xl-9">
+                <div class="card border-0 shadow-lg">
+                    <div class="card-body p-4 p-md-5">
+                        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
+                            <div>
+                                <h1 class="h3 fw-bold mb-1">{% if form_mode == "edit" %}Edit property{% else %}Add a new property{% endif %}</h1>
+                                <p class="text-muted mb-0">Fill in the details below to {% if form_mode == "edit" %}update{% else %}publish{% endif %} your listing.</p>
+                            </div>
+                            <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary">Back to Dashboard</a>
+                        </div>
+
+                        <form method="post" enctype="multipart/form-data" class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Title</label>
+                                <input type="text" name="title" class="form-control" value="{{ request.form.title or (property_item.title if property_item else '') }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Price</label>
+                                <input type="number" step="0.01" min="0" name="price" class="form-control" value="{{ request.form.price or (property_item.price if property_item else '') }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Location</label>
+                                <input type="text" name="location" class="form-control" value="{{ request.form.location or (property_item.location if property_item else '') }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Area</label>
+                                <input type="text" name="area" class="form-control" value="{{ request.form.area or (property_item.area if property_item else '') }}" placeholder="e.g. 2500 sq.ft or 2 acres" required>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Description</label>
+                                <textarea name="description" rows="5" class="form-control" required>{{ request.form.description or (property_item.description if property_item else '') }}</textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Seller Contact</label>
+                                <input type="text" name="contact" class="form-control" value="{{ request.form.contact or (property_item.contact if property_item else '') }}" placeholder="Phone number or email" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Property Image {% if form_mode == "create" %}<span class="text-danger">*</span>{% endif %}</label>
+                                <input type="file" name="image" class="form-control" id="imageInput" accept=".png,.jpg,.jpeg,.gif,.webp" {% if form_mode == "create" %}required{% endif %}>
+                            </div>
+                            <div class="col-12">
+                                <div class="image-preview-wrapper">
+                                    <img
+                                        id="imagePreview"
+                                        class="img-fluid rounded-4 border {% if not property_item or not property_item.image_filename %}d-none{% endif %}"
+                                        src="{% if property_item and property_item.image_filename %}{{ url_for('static', filename='images/' ~ property_item.image_filename) }}{% endif %}"
+                                        alt="Selected property preview"
+                                    >
+                                </div>
+                            </div>
+                            <div class="col-12 d-grid d-md-flex gap-2">
+                                <button class="btn btn-dark btn-lg px-4">{% if form_mode == "edit" %}Update Listing{% else %}Publish Listing{% endif %}</button>
+                                <a href="{{ url_for('index') }}" class="btn btn-outline-secondary btn-lg">Cancel</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const imageInput = document.getElementById("imageInput");
+    const imagePreview = document.getElementById("imagePreview");
+
+    if (imageInput && imagePreview) {
+        imageInput.addEventListener("change", function () {
+            const file = this.files[0];
+            if (!file) {
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function (event) {
+                imagePreview.src = event.target.result;
+                imagePreview.classList.remove("d-none");
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+</script>
+{% endblock %}

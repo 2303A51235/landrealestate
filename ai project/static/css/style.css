@@ -1,0 +1,128 @@
+:root {
+    --brand-dark: #102a43;
+    --brand-gold: #f0b429;
+    --brand-sand: #f7f3eb;
+    --brand-slate: #486581;
+    --text-main: #1f2933;
+}
+
+body {
+    background: linear-gradient(180deg, #f8fbff 0%, #eef2f7 100%);
+    color: var(--text-main);
+    min-height: 100vh;
+}
+
+.navbar-brand {
+    letter-spacing: 0.04em;
+}
+
+.hero-section {
+    background:
+        linear-gradient(120deg, rgba(16, 42, 67, 0.94), rgba(72, 101, 129, 0.85)),
+        url("https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1400&q=80") center/cover;
+}
+
+.search-card,
+.auth-card,
+.property-card,
+.empty-state,
+.footer-section {
+    border-radius: 1.25rem;
+}
+
+.section-title {
+    font-weight: 700;
+}
+
+.property-card {
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.property-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 1rem 2rem rgba(16, 42, 67, 0.12);
+}
+
+.property-image,
+.detail-image,
+.dashboard-image {
+    object-fit: cover;
+}
+
+.property-image {
+    height: 220px;
+}
+
+.dashboard-image {
+    min-height: 100%;
+    max-height: 100%;
+}
+
+.detail-image {
+    width: 100%;
+    max-height: 520px;
+}
+
+.placeholder-image {
+    min-height: 220px;
+    background: linear-gradient(135deg, #d9e2ec, #bcccdc);
+    color: var(--brand-dark);
+    font-weight: 600;
+}
+
+.placeholder-image.large {
+    min-height: 420px;
+}
+
+.placeholder-image.dashboard {
+    min-height: 100%;
+}
+
+.price-tag,
+.price-detail {
+    color: var(--brand-dark);
+    font-weight: 700;
+}
+
+.price-detail {
+    font-size: 1.7rem;
+}
+
+.empty-state {
+    background: rgba(255, 255, 255, 0.8);
+    border: 1px dashed #bcccdc;
+}
+
+.image-preview-wrapper img {
+    max-height: 320px;
+    object-fit: cover;
+}
+
+.detail-meta p {
+    margin-bottom: 0.6rem;
+}
+
+.footer-section {
+    background: rgba(255, 255, 255, 0.7);
+}
+
+.pagination .page-link {
+    color: var(--brand-dark);
+}
+
+.pagination .page-item.active .page-link {
+    background-color: var(--brand-dark);
+    border-color: var(--brand-dark);
+}
+
+@media (max-width: 767.98px) {
+    .hero-section {
+        padding-top: 3rem;
+        padding-bottom: 3rem;
+    }
+
+    .property-image {
+        height: 200px;
+    }
+}

@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Home | Land Estate{% endblock %}
+
+{% block content %}
+<section class="hero-section py-5">
+    <div class="container">
+        <div class="row align-items-center g-4">
+            <div class="col-lg-7">
+                <span class="badge bg-warning text-dark px-3 py-2 mb-3">Trusted land listings</span>
+                <h1 class="display-5 fw-bold text-white">Find land and property opportunities with confidence.</h1>
+                <p class="lead text-white-50">Browse verified listings, compare prices, and connect directly with sellers from one simple dashboard.</p>
+            </div>
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-lg search-card">
+                    <div class="card-body p-4">
+                        <h3 class="h5 mb-3">Search properties</h3>
+                        <form method="get" action="{{ url_for('index') }}" class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label">Location</label>
+                                <input type="text" name="location" class="form-control" value="{{ filters.location }}" placeholder="City, area, or title">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Min Price</label>
+                                <input type="number" step="0.01" min="0" name="min_price" class="form-control" value="{{ filters.min_price }}" placeholder="5000">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Max Price</label>
+                                <input type="number" step="0.01" min="0" name="max_price" class="form-control" value="{{ filters.max_price }}" placeholder="500000">
+                            </div>
+                            <div class="col-12 d-grid">
+                                <button class="btn btn-dark">Search Listings</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-5">
+    <div class="container">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-2">
+            <div>
+                <h2 class="section-title mb-1">Latest Properties</h2>
+                <p class="text-muted mb-0">Showing land and property listings from all users.</p>
+            </div>
+            {% if g.user %}
+            <a href="{{ url_for('add_property') }}" class="btn btn-warning">Post New Listing</a>
+            {% endif %}
+        </div>
+
+        <div class="row g-4">
+            {% for property_item in properties %}
+            <div class="col-md-6 col-xl-4">
+                <div class="card property-card h-100 border-0 shadow-sm">
+                    {% if property_item.image_filename %}
+                    <img src="{{ url_for('static', filename='images/' ~ property_item.image_filename) }}" class="card-img-top property-image" alt="{{ property_item.title }}">
+                    {% else %}
+                    <div class="placeholder-image d-flex align-items-center justify-content-center">No Image</div>
+                    {% endif %}
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                            <h3 class="h5 card-title mb-0">{{ property_item.title }}</h3>
+                            <span class="price-tag">${{ "{:,.2f}".format(property_item.price) }}</span>
+                        </div>
+                        <p class="text-muted small mb-2">{{ property_item.location }} | {{ property_item.area }}</p>
+                        <p class="card-text text-muted">{{ property_item.description[:120] }}{% if property_item.description|length > 120 %}...{% endif %}</p>
+                        <div class="mt-auto pt-2">
+                            <a href="{{ url_for('property_detail', property_id=property_item.id) }}" class="btn btn-outline-dark w-100">View Details</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="col-12">
+                <div class="empty-state text-center p-5 rounded-4">
+                    <h3 class="h4">No listings found</h3>
+                    <p class="text-muted mb-0">Try changing your filters or add the first property listing.</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% if pagination.pages > 1 %}
+        <nav class="mt-5">
+            <ul class="pagination justify-content-center">
+                <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
+                    <a class="page-link" href="{{ url_for('index', page=pagination.prev_num, location=filters.location, min_price=filters.min_price, max_price=filters.max_price) }}">Previous</a>
+                </li>
+                {% for page_number in pagination.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+                    {% if page_number %}
+                    <li class="page-item {% if page_number == pagination.page %}active{% endif %}">
+                        <a class="page-link" href="{{ url_for('index', page=page_number, location=filters.location, min_price=filters.min_price, max_price=filters.max_price) }}">{{ page_number }}</a>
+                    </li>
+                    {% else %}
+                    <li class="page-item disabled"><span class="page-link">...</span></li>
+                    {% endif %}
+                {% endfor %}
+                <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
+                    <a class="page-link" href="{{ url_for('index', page=pagination.next_num, location=filters.location, min_price=filters.min_price, max_price=filters.max_price) }}">Next</a>
+                </li>
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

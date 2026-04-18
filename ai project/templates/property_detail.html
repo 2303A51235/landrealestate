@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ property_item.title }} | Land Estate{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-7">
+                {% if property_item.image_filename %}
+                <img src="{{ url_for('static', filename='images/' ~ property_item.image_filename) }}" class="img-fluid rounded-4 shadow-sm detail-image" alt="{{ property_item.title }}">
+                {% else %}
+                <div class="placeholder-image large d-flex align-items-center justify-content-center rounded-4">No Image</div>
+                {% endif %}
+            </div>
+            <div class="col-lg-5">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-4">
+                        <span class="badge text-bg-warning mb-3">Property Listing</span>
+                        <h1 class="h2 fw-bold mb-3">{{ property_item.title }}</h1>
+                        <p class="price-detail">${{ "{:,.2f}".format(property_item.price) }}</p>
+                        <div class="detail-meta mb-3">
+                            <p><strong>Location:</strong> {{ property_item.location }}</p>
+                            <p><strong>Area:</strong> {{ property_item.area }}</p>
+                            <p><strong>Contact:</strong> {{ property_item.contact }}</p>
+                            <p class="mb-0"><strong>Seller:</strong> {{ property_item.owner.username }}</p>
+                        </div>
+                        <hr>
+                        <p class="text-muted">{{ property_item.description }}</p>
+                        <div class="d-grid gap-2 mt-4">
+                            <a href="https://www.google.com/maps/search/{{ property_item.location | urlencode }}" target="_blank" class="btn btn-outline-dark">Open in Google Maps</a>
+                            {% if g.user and (g.user.id == property_item.user_id or g.is_admin) %}
+                            <a href="{{ url_for('edit_property', property_id=property_item.id) }}" class="btn btn-warning">Edit Property</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
